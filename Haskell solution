@@ -1,0 +1,117 @@
+Task 1: safeHead
+safeHead :: [a] -> Maybe a
+safeHead []    = Nothing
+safeHead (x:_) = Just x
+
+
+Task 2: safeDiv
+safeDiv :: (Eq a, Fractional a) => a -> a -> Maybe a
+safeDiv _ 0 = Nothing
+safeDiv x y = Just (x / y)
+
+
+Task 3: mkMultiplier
+mkMultiplier :: Num a => a -> (a -> a)
+mkMultiplier k = (\x -> k * x)
+-- або короче: mkMultiplier k = (* k)
+
+
+Task 4: applyTwice
+applyTwice :: (a -> a) -> a -> a
+applyTwice f x = f (f x)
+
+
+Task 5: myMap
+myMap :: (a -> b) -> [a] -> [b]
+myMap _ []     = []
+myMap f (x:xs) = f x : myMap f xs
+
+
+Task 6: myFilter
+myFilter :: (a -> Bool) -> [a] -> [a]
+myFilter _ [] = []
+myFilter p (x:xs)
+  | p x       = x : myFilter p xs
+  | otherwise = myFilter p xs
+
+
+Task 7: avg
+avg :: Fractional a => [a] -> Maybe a
+avg [] = Nothing
+avg xs = Just (sum xs / fromIntegral (length xs))
+
+
+Task 8: processList
+-- Оставляет только нечётные, возводит в квадрат, возвращает первые 3 элемента
+processList :: [Int] -> [Int]
+processList = take 3 . map (^2) . filter odd
+
+
+Task 9: findIndex
+findIndex :: Eq a => a -> [a] -> Maybe Int
+findIndex _ [] = Nothing
+findIndex v xs = go 0 xs
+  where
+    go _ [] = Nothing
+    go i (y:ys)
+      | v == y    = Just i
+      | otherwise = go (i+1) ys
+
+
+Task 10: applyAll
+applyAll :: [a -> a] -> a -> a
+applyAll fs x = foldl (\acc f -> f acc) x fs
+-- или: applyAll = foldl (flip (.)) id ??? (не то) — правильно: foldl (\acc f -> f acc) x fs
+
+
+Task 11: binarySearch
+binarySearch :: Ord a => [a] -> a -> Maybe Int
+binarySearch xs target = go 0 xs
+  where
+    go _ [] = Nothing
+    go offset ys =
+      let n = length ys
+          mid = n `div` 2
+          (left, rest) = splitAt mid ys
+      in case rest of
+           [] -> Nothing  -- безопасная защита (на практике не случится)
+           (m:rs)
+             | target == m -> Just (offset + mid)
+             | target < m  -> go offset left
+             | otherwise   -> go (offset + mid + 1) rs
+
+
+Task 12: quickSort
+quickSort :: Ord a => [a] -> [a]
+quickSort []     = []
+quickSort (p:xs) =
+  let less  = [x | x <- xs, x <= p]
+      greater = [x | x <- xs, x > p]
+  in quickSort less ++ [p] ++ quickSort greater
+
+
+Task 13: hanoi
+type Peg = String
+type Move = (Peg, Peg)
+
+hanoi :: Int -> Peg -> Peg -> Peg -> [Move]
+hanoi 0 _ _ _ = []
+hanoi n from to via =
+  hanoi (n-1) from via to ++ [(from, to)] ++ hanoi (n-1) via to from
+
+-- Примеры (можно тестировать в ghci):
+-- safeHead [10,20]       => Just 10
+-- safeHead []            => Nothing
+-- safeDiv 10 2           => Just 5.0
+-- safeDiv 7 0            => Nothing
+-- let d = mkMultiplier 2; d 5 => 10
+-- applyTwice (+1) 3      => 5
+-- myMap (*2) [1,2,3]     => [2,4,6]
+-- myFilter even [1..10]  => [2,4,6,8,10]
+-- avg [1,2,3,4]          => Just 2.5
+-- processList [1..10]    => [1,9,25]
+-- findIndex 3 [1,2,3,4]  => Just 2
+-- applyAll [(*2), (+1), (^2)] 3 => 49
+-- binarySearch [1,3,5,7,9] 5 => Just 2
+-- quickSort [3,1,4,1,5,9,2] => [1,1,2,3,4,5,9]
+-- hanoi 2 "A" "C" "B"     => [("A","B"),("A","C"),("B","C")]
